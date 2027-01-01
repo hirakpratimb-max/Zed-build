@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e19">
+<title>ZED BUILD — PC Configurator</title>
+<style>
+:root{
+  --bg:#080e19;--panel:#101b2b;--panel2:#142238;--text:#edf4ff;
+  --muted:#91a3bb;--line:#263b55;--accent:#55aaff;--accent2:#8b7cff;
+  --good:#55d6a0;--warn:#ffbf69;--bad:#ff7185;--shadow:0 18px 55px #0005;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(75px);opacity:.35;animation:drift 18s ease-in-out infinite alternate}
+body:before{width:440px;height:440px;left:-190px;top:90px;background:#126bd0}
+body:after{width:500px;height:500px;right:-250px;bottom:-180px;background:#5639a8;animation-delay:-7s}
+@keyframes drift{to{transform:translate(90px,55px) scale(1.13)}}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.topbar{position:sticky;top:0;z-index:10;background:#091321dc;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{max-width:1200px;margin:auto;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:22px;color:var(--accent)}
+.brand span{color:var(--text)}
+.nav-right{display:flex;gap:9px;align-items:center}
+.btn,.icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;font-weight:650;transition:.2s}
+.btn:hover,.icon-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(110deg,#237bd0,#526bdf);border:0;color:white}
+.btn.ghost{background:transparent}
+.hero{max-width:1200px;margin:0 auto;padding:58px 24px 30px}
+.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2px;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.04;margin:13px 0 14px;letter-spacing:-2px}
+h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);max-width:620px;line-height:1.65;margin:0}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}
+.wrap{max-width:1200px;margin:auto;padding:0 24px 60px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 22px}
+.stat{background:#101b2bd9;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.stat strong{font-size:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(145deg,#111e30f2,#0d1726f2);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+h2{font-size:18px;margin:0}
+.sub{font-size:12px;color:var(--muted);margin-top:5px}
+.search-row{display:flex;gap:9px;margin:16px 0}
+input,select{width:100%;background:#091321;border:1px solid var(--line);color:var(--text);padding:12px 13px;border-radius:10px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #55aaff1a}
+.search-row input{flex:1}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.part{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.part-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.part label{font-size:12px;font-weight:800;letter-spacing:.5px}
+.tag{font-size:10px;color:#a9cfff;background:#1b3654;padding:4px 7px;border-radius:20px;white-space:nowrap}
+.part select{font-size:12px;padding:10px}
+.part-price{font-size:11px;color:var(--muted);margin-top:8px;min-height:15px}
+.summary-panel{position:sticky;top:85px}
+.totalbox{margin-top:16px;border:1px solid #2c5f92;border-radius:13px;padding:17px;background:linear-gradient(130deg,#102d4b,#172344)}
+.totalbox small{color:#b7d5f5}.total{font-size:31px;font-weight:850;color:#7cc5ff;margin-top:5px}
+.summary-list{display:grid;gap:10px}
+.summary-line{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0c1726;font-size:12px}
+.summary-line img{width:88px;height:72px;object-fit:cover;border-radius:8px;background:#17263a}
+.summary-line span{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}
+.summary-line b{display:block;text-align:left;line-height:1.4}
+.part-preview{display:none;width:100%;height:125px;object-fit:cover;border-radius:9px;margin-top:10px;background:#17263a}
+.part-preview.visible{display:block}
+.summary-line span:first-child{color:var(--muted)}
+.summary-line b{text-align:right}
+.budget{margin-top:16px}
+.budget label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.progress{height:7px;background:#24344a;border-radius:10px;overflow:hidden;margin-top:9px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+#budgetText{font-size:11px;color:var(--muted);display:block;margin-top:8px}
+.checks{margin-top:15px;padding:13px;border-radius:11px;background:#091321;border:1px solid var(--line);font-size:12px;line-height:1.7}
+.checks div{margin:3px 0}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.summary-actions{display:flex;gap:9px;margin-top:13px}
+.summary-actions button{flex:1}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.section-title{margin:30px 0 12px;font-size:18px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.info{background:#101b2bd9;border:1px solid var(--line);border-radius:13px;padding:15px}
+.info b{display:block;margin-bottom:6px;font-size:13px}.info p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted);font-size:11px}
+body.light{--bg:#edf3fb;--panel:#fff;--panel2:#f2f6fc;--text:#17243a;--muted:#60718a;--line:#d3deeb;--shadow:0 18px 45px #233c5a12}
+body.light .topbar{background:#f4f8f2e8}
+body.light .panel{background:#ffffffed}
+body.light .stat,body.light .info{background:#fff}
+body.light input,body.light select,body.light .part,body.light .checks{background:#f5f8fc}
+body.light .totalbox{background:linear-gradient(130deg,#d9edff,#e8eaff)}
+body.light .totalbox small{color:#385b7d}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.summary-panel{position:static}.parts{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.nav{padding:13px 16px}.hero{padding:42px 18px 25px}.wrap{padding:0 16px 45px}.stats{grid-template-columns:1fr}.parts{grid-template-columns:1fr}.panel{padding:15px}.brand{font-size:19px}.nav-right .btn{padding:9px 10px;font-size:12px}.info-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="nav">
+    <div class="brand">ZED <span>BUILD.</span></div>
+    <div class="nav-right">
+      <button class="btn ghost" id="themeToggle" type="button">☼ Theme</button>
+      <button class="btn primary" type="button" onclick="document.getElementById('builder').scrollIntoView({behavior:'smooth'})">Build a PC</button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">PC CONFIGURATOR · INDIA</div>
+  <h1>Build smarter.<br><em>Play harder.</em></h1>
+  <p>Choose your components, estimate your total and review basic compatibility before you buy. Made for PC builders who want control over every part.</p>
+  <div class="hero-actions">
+    <button class="btn primary" onclick="document.getElementById('builder').scrollIntoView({behavior:'smooth'})">Start building ↓</button>
+    <button class="btn" onclick="loadSample()">Load sample build</button>
+  </div>
+</section>
+
+<main class="wrap" id="builder">
+  <div class="stats">
+    <div class="stat"><small>SELECTED COMPONENTS</small><strong id="count">0 / 9</strong></div>
+    <div class="stat"><small>ESTIMATED BUILD COST</small><strong id="miniTotal">₹0</strong></div>
+    <div class="stat"><small>BUILD STATUS</small><strong id="buildState">In progress</strong></div>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Choose your hardware</h2><div class="sub">Select one option in each category. Prices are editable estimates.</div></div><span class="tag">INR ₹</span></div>
+      <div class="search-row">
+        <input id="filter" type="search" placeholder="Search parts (e.g. Ryzen, RTX, DDR5)" aria-label="Search components">
+        <button class="btn" onclick="clearFilter()">Clear</button>
+      </div>
+      <div class="parts" id="parts"></div>
+    </section>
+
+    <aside class="panel summary-panel">
+      <div class="panel-head"><div><h2>Your build</h2><div class="sub">Live configuration summary</div></div><span class="tag">LIVE</span></div>
+      <div class="summary-list" id="summary"><div class="sub">Choose components to begin.</div></div>
+      <div class="totalbox"><small>Estimated total</small><div class="total" id="total">₹0</div></div>
+      <div class="budget">
+        <label for="budget"><span>Build budget</span><span id="budgetLabel">₹80,000</span></label>
+        <input id="budget" type="number" min="0" step="1000" value="80000">
+        <div class="progress"><div id="budgetBar"></div></div>
+        <span id="budgetText">Set a budget to track your build.</span>
+      </div>
+      <div class="checks" id="checks">Compatibility checks will appear here as you select parts.</div>
+      <div class="summary-actions">
+        <button class="btn primary" onclick="exportBuild()">Export .txt</button>
+        <button class="btn" onclick="resetBuild()">Reset</button>
+      </div>
+      <p class="note">Compatibility checks are preliminary, not a guarantee. Confirm BIOS support, board memory support, case clearance, power connectors and cooler mounting before purchase.</p>
+    </aside>
+  </div>
+
+  <h2 class="section-title">Build with confidence</h2>
+  <div class="info-grid">
+    <div class="info"><b>APU-friendly builds</b><p>Choose an AMD APU and the integrated graphics option to plan a PC without a dedicated graphics card.</p></div>
+    <div class="info"><b>Budget tracking</b><p>Set your own budget and watch the progress bar update as you change components.</p></div>
+    <div class="info"><b>Simple compatibility checks</b><p>Get basic CPU socket, RAM generation and estimated PSU capacity warnings.</p></div>
+  </div>
+</main>
+<footer>ZED BUILD © 2027 · PC BUILD CONFIGURATOR<br><br>Sample planning prices only. Verify current prices, stock and exact model specifications with retailers.</footer>
+
+<script>
+const catalog = {
+  CPU:[
+    {n:"AMD Ryzen 5 3600",p:10500,s:"AM4",w:65,ig:false},
+    {n:"AMD Ryzen 5 5500",p:10500,s:"AM4",w:65,ig:false},
+    {n:"AMD Ryzen 5 5600",p:12500,s:"AM4",w:65,ig:false},
+    {n:"AMD Ryzen 7 5700X",p:19500,s:"AM4",w:65,ig:false},
+    {n:"AMD Ryzen 7 5800X3D",p:42000,s:"AM4",w:105,ig:false},
+    {n:"AMD Ryzen 3 3200G APU · Vega 8",p:8500,s:"AM4",w:65,ig:true,graphics:"Radeon Vega 8"},
+    {n:"AMD Ryzen 5 3400G APU · Vega 11",p:10500,s:"AM4",w:65,ig:true,graphics:"Radeon Vega 11"},
+    {n:"AMD Ryzen 5 5600G APU · Vega 7",p:14500,s:"AM4",w:65,ig:true,graphics:"Radeon Vega 7"},
+    {n:"AMD Ryzen 7 5700G APU · Vega 8",p:19500,s:"AM4",w:65,ig:true,graphics:"Radeon Vega 8"},
+    {n:"AMD Ryzen 5 8500G APU · Radeon 740M",p:18000,s:"AM5",w:65,ig:true,graphics:"Radeon 740M"},
+    {n:"AMD Ryzen 5 8600G APU · Radeon 760M",p:22000,s:"AM5",w:65,ig:true,graphics:"Radeon 760M"},
+    {n:"AMD Ryzen 7 8700G APU · Radeon 780M",p:32000,s:"AM5",w:65,ig:true,graphics:"Radeon 780M"},
+    {n:"AMD Ryzen 5 7500F",p:15500,s:"AM5",w:65,ig:false},
+    {n:"AMD Ryzen 5 7600",p:18000,s:"AM5",w:65,ig:true,graphics:"Radeon integrated graphics"},
+    {n:"AMD Ryzen 7 7700",p:28000,s:"AM5",w:65,ig:true,graphics:"Radeon integrated graphics"},
+    {n:"Intel Core i3-12100F",p:9000,s:"LGA1700",w:60,ig:false},
+    {n:"Intel Core i5-12400F",p:14000,s:"LGA1700",w:65,ig:false},
+    {n:"Intel Core i5-13400F",p:20000,s:"LGA1700",w:65,ig:false},
+    {n:"Intel Core i5-14400",p:24000,s:"LGA1700",w:65,ig:true,graphics:"Intel UHD Graphics 730"}
+  ],
+  GPU:[
+    {n:"Integrated graphics / no dedicated GPU",p:0,w:0,integrated:true},
+    {n:"NVIDIA GTX 1650",p:13000,w:75},
+    {n:"NVIDIA GTX 1660 Super",p:16000,w:125},
+    {n:"NVIDIA RTX 2060",p:19000,w:160},
+    {n:"AMD Radeon RX 6600",p:24000,w:132},
+    {n:"NVIDIA RTX 3060 12GB",p:31000,w:170},
+    {n:"NVIDIA RTX 4060",p:39000,w:115},
+    {n:"NVIDIA RTX 5050",p:44000,w:130},
+    {n:"AMD Radeon RX 7600",p:45000,w:165},
+    {n:"NVIDIA RTX 5060 Ti",p:63000,w:180},
+    {n:"AMD Radeon RX 9060 XT",p:71000,w:180},
+    {n:"NVIDIA RTX 5070",p:102000,w:250}
+  ],
+  Motherboard:[
+    {n:"ASUS PRIME B450M-A II",p:8000,s:"AM4",r:"DDR4"},
+    {n:"MSI B550M PRO-VDH",p:10000,s:"AM4",r:"DDR4"},
+    {n:"Gigabyte B550 AORUS Elite",p:15000,s:"AM4",r:"DDR4"},
+    {n:"ASUS A620M-K",p:9000,s:"AM5",r:"DDR5"},
+    {n:"MSI PRO B650M-A",p:14500,s:"AM5",r:"DDR5"},
+    {n:"Gigabyte B650 Eagle",p:16500,s:"AM5",r:"DDR5"},
+    {n:"Gigabyte H610M H DDR4",p:8000,s:"LGA1700",r:"DDR4"},
+    {n:"MSI B760M PRO DDR4",p:14000,s:"LGA1700",r:"DDR4"},
+    {n:"MSI B760M DDR5 board",p:15500,s:"LGA1700",r:"DDR5"}
+  ],
+  RAM:[
+    {n:"8GB DDR4 3200MHz",p:4000,r:"DDR4"},
+    {n:"16GB DDR4 3200MHz (2×8GB)",p:8000,r:"DDR4"},
+    {n:"32GB DDR4 3200MHz (2×16GB)",p:15000,r:"DDR4"},
+    {n:"16GB DDR5 5600MHz",p:18500,r:"DDR5"},
+    {n:"32GB DDR5 6000MHz (2×16GB)",p:41000,r:"DDR5"},
+    {n:"64GB DDR5 6000MHz (2×32GB)",p:78000,r:"DDR5"}
+  ],
+  Storage:[
+    {n:"500GB SATA SSD",p:5500},
+    {n:"500GB NVMe SSD",p:7000},
+    {n:"1TB NVMe SSD",p:12500},
+    {n:"2TB NVMe SSD",p:24500},
+    {n:"1TB HDD",p:5500},
+    {n:"2TB HDD",p:8000}
+  ],
+  PSU:[
+    {n:"450W 80+ Bronze",p:4000,w:450},
+    {n:"550W 80+ Bronze",p:5000,w:550},
+    {n:"650W 80+ Bronze",p:6000,w:650},
+    {n:"750W 80+ Gold",p:9000,w:750},
+    {n:"850W 80+ Gold",p:11500,w:850},
+    {n:"1000W 80+ Gold",p:16000,w:1000}
+  ],
+  Case:[
+    {n:"Ant Esports ICE-110",p:3500},
+    {n:"Deepcool Matrexx 40",p:5500},
+    {n:"Montech Air 100",p:7000},
+    {n:"Corsair 3000D Airflow",p:9500},
+    {n:"NZXT H5 Flow",p:12000},
+    {n:"Lian Li Lancool 216",p:15000}
+  ],
+  Cooler:[
+    {n:"Stock / included cooler",p:0},
+    {n:"Deepcool AG400",p:2500},
+    {n:"Deepcool AK400",p:3500},
+    {n:"Deepcool AK620",p:6500},
+    {n:"240mm AIO liquid cooler",p:8500},
+    {n:"360mm AIO liquid cooler",p:12000}
+  ],
+  Fans:[
+    {n:"No extra fans",p:0},
+    {n:"2 × 120mm fans",p:1000},
+    {n:"3 × 120mm ARGB fans",p:2000},
+    {n:"5 × 120mm ARGB fans",p:3500}
+  ]
+};
+const selected={};
+const categoryImages={
+ CPU:"https://loremflickr.com/640/420/desktop,cpu?lock=101",
+ GPU:"https://loremflickr.com/640/420/graphicscard,gpu?lock=102",
+ Motherboard:"https://loremflickr.com/640/420/computer,motherboard?lock=103",
+ RAM:"https://loremflickr.com/640/420/computer,memory?lock=104",
+ Storage:"https://loremflickr.com/640/420/ssd,computer?lock=105",
+ PSU:"https://loremflickr.com/640/420/computer,powersupply?lock=106",
+ Case:"https://loremflickr.com/640/420/gaming,pc,case?lock=107",
+ Cooler:"https://loremflickr.com/640/420/computer,cooler?lock=108",
+ Fans:"https://loremflickr.com/640/420/computer,fan?lock=109"
+};
+const order=Object.keys(catalog);
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+function render(){
+ const root=document.getElementById("parts"),q=document.getElementById("filter").value.trim().toLowerCase();
+ root.innerHTML="";
+ order.forEach(cat=>{
+  const items=catalog[cat].filter(x=>!q||x.n.toLowerCase().includes(q)||cat.toLowerCase().includes(q));
+  if(!items.length)return;
+  const box=document.createElement("div");box.className="part";
+  const top=document.createElement("div");top.className="part-top";
+  const label=document.createElement("label");label.textContent=cat.toUpperCase();
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=items.length+" options";
+  top.append(label,tag);
+  const sel=document.createElement("select");sel.setAttribute("aria-label",cat);
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose "+cat;sel.append(placeholder);
+  items.forEach(item=>{const op=document.createElement("option");op.value=item.n;op.textContent=item.n+" — "+money(item.p);sel.append(op)});
+  sel.value=selected[cat]?.n||"";
+  const price=document.createElement("div");price.className="part-price";price.textContent=selected[cat]?money(selected[cat].p):"Choose a component";
+  const preview=document.createElement("img");preview.className="part-preview";preview.alt=cat+" representative component image";preview.loading="lazy";preview.src=categoryImages[cat];
+  if(selected[cat])preview.classList.add("visible");
+  sel.addEventListener("change",()=>{const item=catalog[cat].find(x=>x.n===sel.value);if(item)selected[cat]=item;else delete selected[cat];price.textContent=item?money(item.p):"Choose a component";preview.classList.toggle("visible",!!item);update()});
+  box.append(top,sel,price,preview);root.append(box);
+ });
+}
+function update(){
+ let total=0,count=0;
+ order.forEach(k=>{if(selected[k]){total+=selected[k].p;count++}});
+ document.getElementById("total").textContent=money(total);
+ document.getElementById("miniTotal").textContent=money(total);
+ document.getElementById("count").textContent=count+" / "+order.length;
+ const summary=document.getElementById("summary");summary.innerHTML="";
+ order.forEach(k=>{if(selected[k]){const row=document.createElement("div");row.className="summary-line";const img=document.createElement("img");img.src=categoryImages[k];img.alt=k+" representative image";img.loading="lazy";const details=document.createElement("div");const a=document.createElement("span");a.textContent=k;const b=document.createElement("b");b.textContent=selected[k].n+" · "+money(selected[k].p);details.append(a,b);row.append(img,details);summary.append(row)}});
+ if(!count)summary.innerHTML='<div class="sub">Choose components to begin.</div>';
+ const budget=Math.max(0,Number(document.getElementById("budget").value)||0);
+ document.getElementById("budgetLabel").textContent=money(budget);
+ const pct=budget?total/budget*100:0;
+ document.getElementById("budgetBar").style.width=Math.min(100,pct)+"%";
+ document.getElementById("budgetText").textContent=budget?(total>budget?"Over budget by "+money(total-budget):money(budget-total)+" remaining"):"Enter a budget above zero.";
+ const checks=[];
+ const cpu=selected.CPU,board=selected.Motherboard,ram=selected.RAM,gpu=selected.GPU,psu=selected.PSU;
+ if(cpu&&board)checks.push([cpu.s===board.s?"good":"bad",(cpu.s===board.s?"✓":"✕")+" CPU socket: "+cpu.s+" / motherboard: "+board.s]);
+ if(ram&&board)checks.push([ram.r===board.r?"good":"bad",(ram.r===board.r?"✓":"✕")+" RAM generation: "+ram.r+" / motherboard: "+board.r]);
+ if(cpu&&!cpu.ig&&!gpu)checks.push(["warn","⚠ Selected CPU has no integrated graphics. Add a dedicated GPU."]);
+ if(cpu&&cpu.ig)checks.push(["good","✓ Integrated graphics detected: "+cpu.graphics+"."]);
+ if(psu){const draw=150+(cpu?.w||0)+(gpu?.w||0);checks.push([psu.w>=draw*1.3?"good":"warn",(psu.w>=draw*1.3?"✓":"⚠")+" PSU capacity: "+psu.w+"W; rough planning estimate: "+Math.ceil(draw*1.3)+"W."])}
+ if(!checks.length)checks.push(["","Choose a CPU, motherboard and RAM to see compatibility checks."]);
+ document.getElementById("checks").innerHTML=checks.map(([c,t])=>'<div class="'+c+'">'+t+'</div>').join("");
+ const errors=checks.some(x=>x[0]==="bad");
+ document.getElementById("buildState").textContent=errors?"Check compatibility":count===order.length?"All categories filled":"In progress";
+}
+function clearFilter(){document.getElementById("filter").value="";render()}
+function resetBuild(){Object.keys(selected).forEach(k=>delete selected[k]);document.getElementById("filter").value="";render();update()}
+function loadSample(){
+ resetBuild();
+ const sample={"CPU":"AMD Ryzen 5 5600G APU · Vega 7","GPU":"Integrated graphics / no dedicated GPU","Motherboard":"MSI B550M PRO-VDH","RAM":"32GB DDR4 3200MHz (2×16GB)","Storage":"1TB NVMe SSD","PSU":"550W 80+ Bronze","Case":"Montech Air 100","Cooler":"Stock / included cooler","Fans":"No extra fans"};
+ Object.entries(sample).forEach(([cat,name])=>selected[cat]=catalog[cat].find(x=>x.n===name));
+ render();update();
+}
+function exportBuild(){
+ if(!Object.keys(selected).length){alert("Select at least one component first.");return}
+ let out="ZED BUILD — PC CONFIGURATION\nGenerated locally\n\n";
+ order.forEach(k=>{if(selected[k])out+=k+": "+selected[k].n+" — "+money(selected[k].p)+"\n"});
+ const total=order.reduce((s,k)=>s+(selected[k]?.p||0),0);
+ out+="\nTOTAL: "+money(total)+"\n\nPrices are estimates. Verify retailer pricing and compatibility before buying.";
+ const blob=new Blob([out],{type:"text/plain"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="zed-build-configuration.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.getElementById("filter").addEventListener("input",render);
+document.getElementById("budget").addEventListener("input",update);
+document.getElementById("themeToggle").addEventListener("click",()=>{
+ document.body.classList.toggle("light");
+ document.getElementById("themeToggle").textContent=document.body.classList.contains("light")?"☾ Dark":"☼ Theme";
+});
+render();update();
+</script>
+</body>
+</html>
